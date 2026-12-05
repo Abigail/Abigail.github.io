@@ -57,3 +57,4 @@ fish            12:33.86        2020-02-14      salt_lake_city
 poel            12:32.95        2021-02-14      thialf
 poel            12:30.74        2022-02-11      beijing
 ghiotto         12:25.69        2025-01-25      calgary
+jilek           12:23.47        2026-12-05      thialf
