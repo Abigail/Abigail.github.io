@@ -290,6 +290,9 @@ class Skaters {
         Athlete . add_athlete ({key:         "jensen",
                                 name:        "Bj\u{F8}rg Eva Jensen",
                                 nationality: "NOR"})
+        Athlete . add_athlete ({key:         "jilek",
+                                name:        "Metoděj Jílek",
+                                nationality: "CZE"})
         Athlete . add_athlete ({key:         "jin",
                                 name:        "Wenjing Jin",
                                 nationality: "CHN"})
