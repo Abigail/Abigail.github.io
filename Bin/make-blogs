@@ -156,6 +156,7 @@ my %LANGUAGE_INFO = (
     Ruby          => {                  ext =>   "rb"},
     Scheme        => {                  ext =>  "scm"},
     sed           => {},
+   "GNU sed"      => {name => "sed",    ext =>  "sed"},
     SQL           => {},
     Tcl           => {},
 );

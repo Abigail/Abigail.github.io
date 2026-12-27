@@ -109,6 +109,8 @@ let pwc_pages = [
     ["week-371-2", "Subset Equilibrium"],
     ["week-373-1", "Equal List"],
     ["week-373-2", "List Division"],
+    ["week-405-1", "Single Character Delta"],
+    ["week-405-2", "Substring Counter"],
 ]
 
 pwc_pages . forEach (_ => _ [0] = PWC + "/" + _ [0] + ".html")

@@ -1,0 +1,380 @@
+<html>
+<head>
+<title>Perl Weekly Challenge 405: Substring Counter</title>
+<meta charset = "utf-8">
+<link rel  = 'preconnect' href = 'https://fonts.gstatic.com'>
+<link rel = 'stylesheet' href =      'https://fonts.googleapis.com/css2?family=Lobster+Two&family=Source+Code Pro&family=Pinyon+Script&family=Sorts+Mill Goudy:ital@1&display=swap'>
+<link rel = 'stylesheet' href = '../../Styles/main.css'>
+<link rel = 'stylesheet' href = '../../Styles/Perl-Weekly-Challenge/main.css'>
+<script src = "../../JavaScript/jquery.js"></script>
+<script id  = 'MathJax-script' async src = 'https://cdn.jsdelivr.net/npm/mathjax/es5/tex-mml-chtml.js'></script>
+<script src = '../../JavaScript/navigation.js'></script>
+</head>
+
+<body><h1>Perl Weekly Challenge 405: Substring Counter</h1><div class = "byline">
+by Abigail<br>
+<img src = "../../Images/jan_sluiters.jpg">
+</div>
+
+
+<h2><a href="https://theweeklychallenge.org/blog/perl-weekly-challenge-405/#TASK2">Challenge</a></h2>
+
+<blockquote>
+  <p>You are given a string of lowercase English letters.</p>
+  
+  <p>Write a script to find the total count of contiguous non-empty
+  substrings whose characters are all identical. Each positional
+  occurrence of a uniform substring is counted separately by summing
+  over every consecutive run of matching characters.</p>
+</blockquote>
+
+<h4 id = 'examples'>Examples</h4>
+
+<pre><code>Input:  $str = "zzzz"
+Output: 10
+
+Input:  $str = "abcd"
+Output: 4
+
+Input:  $str = "xxyyxx"
+Output: 9
+
+Input:  $str = "bbbabbb"
+Output: 13
+
+Input:  $str = "m"
+Output: 1
+</code></pre>
+
+<h2 id = 'input'>Input</h2>
+
+<div class = "section">
+<p>As usual, we will read the input from standard input, one line per task.
+So, the above examples corresponds to the following input:</p>
+
+<pre><code>zzzz
+abcd
+xxyyxx
+bbbabbb
+m
+</code></pre>
+</div>
+
+<h2 id = 'solution'>Solution</h2>
+
+<div class = "section">
+<p>Each substring of the same characters of length <span class = 'latex-inline'>\(n\)</span> contributes
+<span class = 'latex-inline'>\(1 + 2 + \ldots + (n - 1) + n = \sum_{i=1}^n i = \frac{n (n + 1)}{2}\)</span>
+to the answer. One way of solving the task is to extract all substrings
+of the same character, putting their lengths in the equation above, and
+summing them. Extracting those substrings is easy if the language you
+are using has regular expression with backreferences, <code>/([a-z])\1*/g</code>
+gets them for you.</p>
+
+<p>But not all languages do. Therefore, we use a different solution.
+We process the input string one character at a time, keeping track
+of three values:</p>
+
+<ul>
+<li><code>total</code>, the total number of wanted substrings; this will contain
+       the required answer once the entire string has been
+       processed. We initialize this with <code>0</code>.</li>
+<li><code>cur_l</code>  The length so far of the current sequence of the same
+       character. So, if the current character is, say <code>m</code>,
+       and it is preceeded by two more <code>m</code>s, <code>cur_l</code> will be <code>3</code>.</li>
+<li><code>prev</code>   The previous processed character. We initialize it with
+       a space, but any character which isn't a lowercase English
+       character will do.</li>
+</ul>
+
+<p>We now process each character of the string in turn. For each character,
+we do the following:</p>
+
+<ul>
+<li>If the current character equals the previous character, we increment
+<code>cur_l</code> by one. Else, we set <code>cur_l</code> to 1, as it's the start of a
+new sequence.</li>
+<li>Add <code>cur_l</code> to <code>total</code>.</li>
+<li>Set <code>prev</code> to the current character.</li>
+</ul>
+
+<p>This algorithm translates easily to code in most languages.</p>
+</div>
+
+<h3 id = 'perl'>Perl</h3>
+
+<pre><code> 1. my $total = 0;
+ 2. my $cur_l = 0;
+ 3. my $prev  = " ";
+ 4. for my $ch ($line =~ /./g) {
+ 5.    $cur_l  = $ch eq $prev ? $cur_l + 1 : 1;
+ 6.    $total += $cur_l;
+ 7.    $prev   = $ch;
+ 8. }
+ 9. say $total;
+</code></pre>
+
+<p>Here, <code>$line</code> is a line read from the input, containing the input
+string.</p>
+
+<p>We also have solutions very similar to the Perl one in
+<a href="https://github.com/Abigail/perlweeklychallenge-club/blob/master/challenge-405/abigail/awk/ch-2.awk">AWK</a>, <a href="https://github.com/Abigail/perlweeklychallenge-club/blob/master/challenge-405/abigail/bash/ch-2.sh">Bash</a>, <a href="https://github.com/Abigail/perlweeklychallenge-club/blob/master/challenge-405/abigail/c/ch-2.c">C</a>, <a href="https://github.com/Abigail/perlweeklychallenge-club/blob/master/challenge-405/abigail/go/ch-2.go">Go</a>,
+<a href="https://github.com/Abigail/perlweeklychallenge-club/blob/master/challenge-405/abigail/lua/ch-2.lua">Lua</a>, <a href="https://github.com/Abigail/perlweeklychallenge-club/blob/master/challenge-405/abigail/node/ch-2.js">Node.js</a>, <a href="https://github.com/Abigail/perlweeklychallenge-club/blob/master/challenge-405/abigail/python/ch-2.py">Python</a>, <a href="https://github.com/Abigail/perlweeklychallenge-club/blob/master/challenge-405/abigail/ruby/ch-2.rb">Ruby</a>,
+and <a href="https://github.com/Abigail/perlweeklychallenge-club/blob/master/challenge-405/abigail/tcl/ch-2.tcl">Tcl</a>.</p>
+
+<h3 id = 'gnu_sed'>GNU sed</h3>
+
+<div class = "section">
+<p>Doing this exercise may seem tricky in sed. It lacks variables, and
+arithmetic, things we use in the algorithm above. But we have a few
+tricks. First, we will be doing arithmetic in unary, using the <code>-</code>
+character as the unit symbol. So, <code>---</code> stands for <code>3</code>, <code>-----</code> for <code>5</code>,
+and the empty string for <code>0</code>. Secondly, instead of variables, we
+just tack values to the input, separated by colons. We start off
+with the latter:</p>
+
+<pre><code> 1. s/$/: ::/
+</code></pre>
+
+<p>The character after the first colon (initially a space) will perform
+the role of <code>prev</code> from the algorithm above. The string between the
+second and third colon will contain the value of <code>cur_l</code>, in unary.
+It starts off with an empty string, setting <code>cur_l</code> to <code>0</code>. In a similar
+way, the string following the final colon will contain <code>total</code>, in unary.</p>
+
+<p>We now iterate over the input string:</p>
+
+<pre><code> 2. :x s/^([a-z])([^:]*):\1:(-*):/\2:\1:\3-:\3-/; tx
+ 3.    s/^([a-z])([^:]*):[a-z ]:-*:/\2:\1:-:-/;   tx
+</code></pre>
+
+<p><code>:x</code> is a label. If we look at the pattern in line 2, we can break
+it down as:</p>
+
+<pre><code>   /^([a-z])    # First letter of the string; captured in \1
+     ([^:]*)    # Rest of the string, possible empty; captured in \2
+     :
+     \1         # First letter must match the previous character
+     :
+     (-*)       # cur_l, in unary; captured in \3
+     :/
+</code></pre>
+
+<p>So, we do the replacement if the current character equals the previous one.
+Note that we replace everything, except the current value of total.
+It is replaced by:</p>
+
+<pre><code>     \2         # The rest of the string (so, we have removed the first char)
+     :
+     \1         # Current character becomes the previous character
+     :
+     \3-        # We add 1 to the length of the current sequence
+     :
+     \3-        # We add the length of the current sequence to the total
+</code></pre>
+
+<p>If we did this replacement, we jump pack to the label <code>x</code> &mdash; this is what <code>t</code>
+command does: it jumps to the given label if the previous substitution 
+succeeds.</p>
+
+<p>If the substitution of line 2 did not succeed (so, the current character
+is different from the previous), we try the substitution on line 3. The
+pattern is similar to the one above, but we capture less:</p>
+
+<pre><code>   /^([a-z])    # First letter of the string; captured in \1
+     ([^:]*)    # Rest of the string, possible empty; captured in \2
+     :
+     [a-z ]     # The previous character
+     :
+     -*         # cur_l, in unary
+     :/
+</code></pre>
+
+<p>And we use the following replacement:</p>
+
+<pre><code>     \2         # The rest of the string (so, we have removed the first char)
+     :
+     \1         # Current character becomes the previous character
+     :
+     -          # We set cur_l to 1
+     :
+     -          # We add the length of the current sequence (1) to the total
+</code></pre>
+
+<p>And if this one succeeds, we also jump back to label <code>x</code>.</p>
+
+<p>If both substitutions fail, it means we have processed the entire input
+string. The required total in now in unary following the final colon.
+The following line removes everything up to (and including) the final
+colon:</p>
+
+<pre><code> 4. s/.*://
+</code></pre>
+
+<p>Here is an overview what the input line looks like after each 
+substitution, with the input being <code>xxyyxx</code>.</p>
+
+<pre><code>xxyyxx: ::                # Line 1
+xyyxx:x:-:-               # Line 3
+yyxx:x:--:---             # Line 2
+yxx:y:-:----              # Line 3
+xx:y:--:------            # Line 2
+x:x:-:-------             # Line 3
+:x:--:---------           # Line 2
+---------                 # Line 4
+</code></pre>
+
+<p>We can now turn the unary answer into a decimal one; explaining
+the code will be left as an exercise for the reader:</p>
+
+<pre><code> 5. :y
+ 6. s/=/-/g
+ 7. s/-{10}/=/g
+ 8. s/=($|[0-9])/=0\1/
+ 9. s/-{9}/9/
+10. s/-{8}/8/
+11. s/-{7}/7/
+12. s/-{6}/6/
+13. s/-{5}/5/
+14. s/-{4}/4/
+15. s/-{3}/3/
+16. s/-{2}/2/
+17. s/-{1}/1/
+18. /=/by
+</code></pre>
+
+<p>Find the <a href="https://github.com/Abigail/perlweeklychallenge-club/blob/master/challenge-405/abigail/sed/ch-2.sed">full program</a> on <a href="https://github.com">GitHub</a>.</p>
+</div>
+
+<h3 id = 'befunge_93'>Befunge-93</h3>
+
+<pre><code>&gt;011p021p031p&gt;~:1+!#@_:55+-!#v_:31g-#v_v
+             ^  p13p11+g11g12 &lt;  p121&lt;
+^                   $,+55.g11&lt;^p12+g121&lt;
+</code></pre>
+
+<p>This remarkable tiny Befunge-93 program uses the same algorithm
+to calculated to required result. Befunge-93 is a stack based,
+2-D programming language, with a <a href="https://github.com/catseye/Befunge-93/blob/master/doc/Befunge-93.markdown#appendix-a-command-summary">very restricted instruction set</a>.</p>
+
+<p>The language is self modifying, and we use this as the language doesn't
+have any variables. The cells in columns 1, 2, and 3 of row 1 act as
+<code>total</code>, <code>cur_l</code> and <code>prev</code> (as decribed above).</p>
+
+<p>The program starts at the upper left corner of the program (column 0,
+row 0), with the program counter going to the left. This is also where
+we return to after finishing reading a line of input. The four arrows,
+<code>&gt;</code>, <code>&lt;</code>, <code>^</code>, and <code>v</code> turn the program counter in the pointed to direction.</p>
+
+<p>We start off by initializing the values <code>total</code>, <code>cur_l</code> and <code>prev</code>:</p>
+
+<pre><code>&gt;011p021p031p
+</code></pre>
+
+<p>Each of the (single digit) numbers is pushed on the stack. The <code>p</code> pops
+up three values of the stack: the row to store a value into, the column
+to store a value into, and the value to store. So this sets the three
+value to <code>0</code>.</p>
+
+<p>We then read a character from the input:</p>
+
+<pre><code>&gt;~
+</code></pre>
+
+<p><code>~</code> read a character from the input, and puts its ASCII value on the stack.
+If we are at the end of the input (EOF), <code>-1</code> is placed on the stack.
+So, we first test of that, and stop the program if so:</p>
+
+<pre><code>:1+!#@_
+</code></pre>
+
+<p>We duplicate the top of the stack (<code>:</code>), push 1 on the stack, then 
+we remove the top two element from the stack, and replace them with
+their sum (<code>+</code>). The <code>!</code> inverts the top value from the stack: if the
+top element is <code>0</code>, it is replaced by <code>1</code>, anything else is replaced 
+by <code>0</code>. So, if we are at EOF, we now have <code>1</code> on top of the stack, else <code>0</code>.
+The next character (<code>#</code>) makes up skip the following command; this means
+we skip the <code>@</code> and execute the <code>_</code> command. This pops a value from the
+stack, and if the value is <code>0</code>, sends to the program counter to the right,
+else, the program counter goes left. Hence, if we're at EOF, the next
+command is <code>@</code> (which we just skipped over), and <code>@</code> terminates the program.
+Otherwise, we continue.</p>
+
+<p>The next test is to check if we're at the end of a line. That means, the
+character we just read is a newline, which as ASCII value of 10. </p>
+
+<pre><code>:55+-!#v_
+</code></pre>
+
+<p>We duplicate the top of the stack (the last character read), using <code>:</code>.
+<code>55+</code> pushes two <code>5</code>'s on the stack, and adds them, leaving <code>10</code> on top
+of the stack. The <code>-</code> command replaces the top two values of the stack
+with their difference. So, if we have just read a newline, there will be
+a <code>0</code> on top of the stack, else a non-zero. We saw the <code>!#v_</code> before:
+if the top of the stack is <code>0</code> we execute <code>v</code>, else we continue to the right.</p>
+
+<p>Executing <code>v</code> means we're going downwards from here. From there, on the
+bottom line, we encounter <code>&lt;</code>, meaning we go leftward, and execute:</p>
+
+<pre><code>$,+55.g11&lt;
+</code></pre>
+
+<p>Note we're executing this code just after encountering a newline, so
+we have processed a line of input. What is does, is getting (<code>g</code>) the
+value from row <code>1</code> and column <code>1</code>, then printing it as an integer value
+(<code>.</code>). We then need to print a newline, which is ASCII value 10. We get
+that by adding <code>5</code> and <code>5</code> (<code>55+</code>), and printing it as ASCII (<code>,</code>). 
+Then we need to get rid of the read newline, whose value is still on the
+stack: the <code>$</code> discards the top value of the stack. We then return to
+the first position of the program.</p>
+
+<p>Now, if the current character isn't a newline, we want to check whether
+the just read character equals the previous character. Which is stored
+on row 1, column 3. So, we duplicated the current character, fetch the
+previous one, subtract, and branch accordingly:</p>
+
+<pre><code>:31g-#v_v
+</code></pre>
+
+<p>If both characters differ, we take the first <code>v</code> down, else the second <code>v</code>.
+Going down the first leads to (which is exected right to left):</p>
+
+<pre><code>&lt;  p121&lt;
+</code></pre>
+
+<p>this puts <code>1</code> to row <code>1</code>, column <code>2</code>. This is equivalent to <code>cur_l = 1</code>.</p>
+
+<p>If the current character is the same as the previous, we need to increment
+the value of <code>cur_l</code>; which we do by fetching the value, adding 1 to it,
+and storing it back (this is also executed right to left):</p>
+
+<pre><code>^p12+g121&lt;
+</code></pre>
+
+<p>Now, both branches merge, and we add <code>cur_l</code> to <code>total</code>, but fetching
+both value, adding them, and storing them to the place we store <code>total</code>
+(remember, we're still going right to left):</p>
+
+<pre><code>p11+g11g12
+</code></pre>
+
+<p>There is just one thing left to do before reading the next character:
+the current character becomes the previous one. It is still on the stack
+(the top element), so we can just put (<code>p</code>) it:</p>
+
+<pre><code>^  p13
+</code></pre>
+
+<p>Find the <a href="https://github.com/Abigail/perlweeklychallenge-club/blob/master/challenge-405/abigail/befunge-93/ch-2.bf93">full program</a> on <a href="https://github.com">GitHub</a>.</p>
+
+<hr id = 'last-line'>
+<div class = 'trailer'>
+<p class = 'prev'><a class = "prev" href = "">&#x261C;</a></p>
+<p class = 'issue'>Please leave any comments as a
+  <a href = 'https://github.com/Abigail/Abigail.github.io/issues'
+     title = 'GitHub issue'>GitHub issue</a>.
+<p class = 'next'><a class = "next" href = "">&#x261E;</a></p>
+</div>
+
+</body>
+</html>

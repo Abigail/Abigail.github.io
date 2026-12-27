@@ -1,0 +1,327 @@
+<html>
+<head>
+<title>Perl Weekly Challenge 405: Single Character Delta</title>
+<meta charset = "utf-8">
+<link rel  = 'preconnect' href = 'https://fonts.gstatic.com'>
+<link rel = 'stylesheet' href =      'https://fonts.googleapis.com/css2?family=Lobster+Two&family=Source+Code Pro&family=Pinyon+Script&family=Sorts+Mill Goudy:ital@1&display=swap'>
+<link rel = 'stylesheet' href = '../../Styles/main.css'>
+<link rel = 'stylesheet' href = '../../Styles/Perl-Weekly-Challenge/main.css'>
+<script src = "../../JavaScript/jquery.js"></script>
+<script id  = 'MathJax-script' async src = 'https://cdn.jsdelivr.net/npm/mathjax/es5/tex-mml-chtml.js'></script>
+<script src = '../../JavaScript/navigation.js'></script>
+</head>
+
+<body><h1>Perl Weekly Challenge 405: Single Character Delta</h1><div class = "byline">
+by Abigail<br>
+<img src = "../../Images/jan_sluiters.jpg">
+</div>
+
+
+<h2><a href="https://theweeklychallenge.org/blog/perl-weekly-challenge-405/#TASK1">Challenge</a></h2>
+
+<blockquote>
+  <p>You are given two strings, <code>$source</code> and <code>$target</code>.</p>
+  
+  <p>Write a script if you can transform <code>$source</code> into <code>$target</code> using
+  exactly one of the following operations.</p>
+  
+  <ul>
+  <li>Insert: Add one character into <code>$source</code> to form <code>$target</code>.</li>
+  <li>Delete: Remove one character from <code>$source</code> to form <code>$target</code>.</li>
+  <li>Replace: Change one character in <code>$source</code> to a different character to
+         form <code>$target</code>.</li>
+  </ul>
+</blockquote>
+
+<h4 id = 'examples'>Examples</h4>
+
+<pre><code>Input:  $source = "ab"
+        $target = "acb"
+Output: true
+
+Input:  $source = "1203"
+        $target = "1213"
+Output: true
+
+Input:  $source = "a"
+        $target = ""
+Output: true
+
+Input:  $source = "cab"
+        $target = "ad"
+Output: false
+
+Input:  $source = "abc"
+        $target = "abc"
+Output: false
+</code></pre>
+
+<h2 id = 'input'>Input</h2>
+
+<div class = "section">
+<p>As usual, we will read the input from standard input, one line per
+task. We take the strings separated by a semi-colon (<code>;</code>); hence,
+we assume the two strings do not contain a semi-colon. So, the
+above examples corresponds to the following input:</p>
+
+<pre><code>ab;acb
+1203;1213
+a;
+cab;ad
+abc;abc
+</code></pre>
+</div>
+
+<h2 id = 'solution'>Solution</h2>
+
+<div class = "section">
+<p>We will present two different solutions. One solution uses regular
+expression with back references. For languages which do not have
+back references (or even regular expressions), we use a scanning technique.</p>
+</div>
+
+<h3 id = 'using_back_references'>Using back references</h3>
+
+<div class = "section">
+<p>The string <code>$source</code> can be changed into <code>$target</code> by a single operation,
+if, and only if, we can write <code>$source</code> as
+<span class = 'latex-inline'>\(a_{0}a_{1}\ldots a_{n}p b_{0}b_{1} \ldots b_{m}\)</span> and <code>$target</code> as
+<span class = 'latex-inline'>\(a_{0}a_{1}\ldots a_{n}q b_{0}b_{1} \ldots b_{m}\)</span>, for some 
+<span class = 'latex-inline'>\(0 \leq n, m\)</span>, with <span class = 'latex-inline'>\(p\)</span> and <span class = 'latex-inline'>\(q\)</span> either single characters,
+or the empty string. Furthermore, <span class = 'latex-inline'>\(p \ne q\)</span>, else <code>$source</code>
+equals <code>$target</code>. Note that both <span class = 'latex-inline'>\(a_{0}a_{1}\ldots a_{n}\)</span> and
+<span class = 'latex-inline'>\(b_{0}b_{1} \ldots b_{m}\)</span> are allowed to be empty strings.</p>
+
+<p>This means, we can write a pattern to match <code>$source</code>:</p>
+
+<pre><code>/^([^;]*)[^;]?([^;]*)/
+</code></pre>
+
+<p>which captures <span class = 'latex-inline'>\(a_{0}a_{1}\ldots a_{n}\)</span> in the first capture group,
+and <span class = 'latex-inline'>\(b_{0}b_{1} \ldots b_{m}\)</span> in the second capture group. <code>[^;]?</code>
+matches the <span class = 'latex-inline'>\(p\)</span> mentioned above: either a single character, or an
+empty string.</p>
+
+<p>Using back references, we can now write a pattern capturing <code>$target</code>:</p>
+
+<pre><code>/\1[^;]?\2$/
+</code></pre>
+
+<p>Combining them results in a pattern which matches if and only if 
+<code>$source</code> can be modified into <code>$target</code> by at most one single character
+modification:</p>
+
+<pre><code>/^([^;]*)[^;]?([^;]*);\1[^;]?\2$/
+</code></pre>
+
+<p>But that also matches if <code>$source</code> and <code>$target</code> are equal. We can
+rule them out using another regular expression:</p>
+
+<pre><code>/^([^;]*);\1$/
+</code></pre>
+
+<p>With these two regular expressions, the programs in languages which
+support back references are now easy.</p>
+</div>
+
+<h3 id = 'perl'>Perl</h3>
+
+<pre><code> 1. while (my $line = &lt;&gt;) {
+ 2.     say $line !~ /^([^;]*);\g{1}$/ &amp;&amp;
+ 3.         $line =~ /^([^;]*)[^;]?([^;]*);\g{1}[^;]?\g{2}$/ ? "true" : "false";
+ 4. }
+</code></pre>
+
+<p>Note the use of <code>/\g{1}/</code> and <code>/\g{2}/</code>, which is a more readable way
+to write <code>/\1/</code> and <code>/\2/</code>, and avoids some potential clashing issues.</p>
+
+<h3 id = 'lua'>Lua</h3>
+
+<pre><code> 1. for line in io . lines () do
+ 2.     if not line : find ("^([^;]*);%1$") and
+ 3.            line : find ("^([^;]*)[^;]?([^;]*);%1[^;]?%2$") then
+ 4.         print ("true")
+ 5.     else
+ 6.         print ("false")
+ 7.     end
+ 8. end
+</code></pre>
+
+<p>Lua uses <code>%1</code> and <code>%2</code> instead of <code>\1</code> and <code>\2</code>.</p>
+
+<p>Find the <a href="https://github.com/Abigail/perlweeklychallenge-club/blob/master/challenge-405/abigail/lua/ch-1.lua">full program</a> on <a href="https://github.com">GitHub</a>.</p>
+
+<h3 id = 'node_js'>Node.js</h3>
+
+<pre><code> 1.   require ('readline')
+ 2. . createInterface ({input: process . stdin})
+ 3. . on              ('line', line =&gt; {
+ 4.     console . log (!line . match (/^([^;]*);\1$/) &amp;&amp;
+ 5.                     line . match (/^([^;]*)[^;]?([^;]*);\1[^;]?\2$/) ?
+ 6.                     "true" : "false")
+ 7. })
+</code></pre>
+
+<p>Find the <a href="https://github.com/Abigail/perlweeklychallenge-club/blob/master/challenge-405/abigail/node/ch-1.js">full program</a> on <a href="https://github.com">GitHub</a>.</p>
+
+<h3 id = 'python'>Python</h3>
+
+<pre><code> 1. import sys, re
+ 2. for line in sys . stdin:
+ 3.    print ("true" if not re . search (r"^([^;]*);\1$", line) and \
+ 4.                         re . search (r"^([^;]*)[^;]?([^;]*);\1[^;]?\2$", line)\
+ 5.                  else "false")
+</code></pre>
+
+<p>Find the <a href="https://github.com/Abigail/perlweeklychallenge-club/blob/master/challenge-405/abigail/python/ch-1.py">full program</a> on <a href="https://github.com">GitHub</a>.</p>
+
+<h3 id = 'ruby'>Ruby</h3>
+
+<pre><code> 1. ARGF . each_line {
+ 2.     |line|
+ 3.     puts (!(line =~ /^([^;]*);\1$/) and
+ 4.             line =~ /^([^;]*)[^;]?([^;]*);\1[^;]?\2$/) ? "true" : "false"
+ 5. }
+</code></pre>
+
+<p>Find the <a href="https://github.com/Abigail/perlweeklychallenge-club/blob/master/challenge-405/abigail/ruby/ch-1.rb">full program</a> on <a href="https://github.com">GitHub</a>.</p>
+
+<h3 id = 'tcl'>Tcl</h3>
+
+<pre><code> 1. while {[gets stdin line] &gt;= 0} {
+ 2.    if {![regexp {^([^;]*);\1$}                    $line] &amp;&amp;
+ 3.         [regexp {^([^;]*)[^;]?([^;]*);\1[^;]?\2$} $line]} {
+ 4.        puts "true"
+ 5.    } else {
+ 6.        puts "false"
+ 7.    }
+ 8. }
+</code></pre>
+
+<p>Find the <a href="https://github.com/Abigail/perlweeklychallenge-club/blob/master/challenge-405/abigail/tcl/ch-1.tcl">full program</a> on <a href="https://github.com">GitHub</a>.</p>
+
+<h3 id = 'gnu_sed'>GNU sed</h3>
+
+<pre><code> 1. s/^([^;]*);\1$/false/
+ 2. s/^([^;]*)[^;]?([^;]*);\1[^;]?\2$/true/
+ 3. s/^([^;]*);([^;]*)$/false/
+</code></pre>
+
+<p>In <code>sed</code> there isn't a print statement, other than printing the current
+line (which <code>sed</code> does by default after finishing processing a line).
+So we have to replace the lines of input with the wanted output.</p>
+
+<p>Line 1 matches input lines where <code>$source</code> equal <code>$target</code>, resulting
+in <code>false</code>. Line 2 matches lines where <code>$source</code> can be turned into 
+<code>$target</code> with a single modification. Line 3 matches all other cases.</p>
+
+<p>Find the <a href="https://github.com/Abigail/perlweeklychallenge-club/blob/master/challenge-405/abigail/sed/ch-1.sed">full program</a> on <a href="https://github.com">GitHub</a>.</p>
+
+<h3 id = 'compare_character_by_character'>Compare character by character</h3>
+
+<div class = "section">
+<p>If we cannot use backreferences, we will be scanning the strings, and
+comparing the characters one by one. First, we compare the lengths
+of the strings: if they differ by more than one, we're done: we cannot
+change one into the other by changing a single character, so we're done
+(the answer is <code>false</code>).</p>
+
+<p>If both strings have the same length, we just count the number of positions
+the characters mismatch. If it's exactly one, we print <code>true</code>, else <code>false</code>.</p>
+
+<p>If the lengths differ by exactly one, we using two character index pointers,
+one for string. In a loop, we compare the characters; if they are the same,
+we advance both pointers &mdash; otherwise only the pointer of the longer string.</p>
+
+<p>We stop if we reach the end of either string. If the end of the shorter 
+string was reached, we skipped exactly one character in the shorter string,
+so we can print <code>true</code>, else <code>false</code>.</p>
+</div>
+
+<h3 id = 'go'>Go</h3>
+
+<p>Here's <code>line</code> is a line read from the input.</p>
+
+<pre><code> 1. parts  := strings . Split (strings . TrimSpace (line), ";")
+ 2. source := [] rune (parts [0])
+ 3. target := [] rune (parts [1])
+</code></pre>
+
+<p>This removes a newline from the input, and splits the input into the
+source and target strings.</p>
+
+<pre><code> 4. r := len (source) - len (target)
+ 5. if r &lt; -1 || r &gt; 1 {
+ 6.     fmt . Printf ("false\n")
+ 7.     continue
+ 8. }
+</code></pre>
+
+<p><code>r</code> is the difference in the lengths of <code>source</code> and <code>target</code>. If the 
+difference is more than one character, we're done.</p>
+
+<pre><code> 9. if r == 0 {
+10.     diffs := 0
+11.     for i, ch := range (source) {
+12.         if ch != target [i] {
+13.             diffs ++
+14.         }
+15.     }
+16.     switch diffs {
+17.         case 1:  fmt . Printf ("true\n")
+18.         default: fmt . Printf ("false\n")
+19.     }
+20.     continue
+21. }
+</code></pre>
+
+<p>If <code>target</code> and <code>source</code> are the same length, we iterated over the strings,
+and count how many characters are different. We're looking for exactly one
+difference.</p>
+
+<pre><code>22. if r &lt; 0 {
+23.     source, target = target, source
+24. }
+</code></pre>
+
+<p>We want <code>source</code> to be the longer string. If <code>target</code> is longer, we swap
+them. This avoids later repeatedly testing which one is longer.</p>
+
+<pre><code>25. j := 0
+26. for i := 0; i &lt; len (source) &amp;&amp; j &lt; len (target); i ++ {
+27.     if source [i] == target [j] {
+28.         j ++
+29.     }
+30. }
+</code></pre>
+
+<p>Iterate over <code>source</code>, and each time the characters match, go to the
+next character of <code>target</code>. Stop if we reach either the end of <code>source</code>
+or <code>target</code>.</p>
+
+<pre><code>31. switch j {
+32.     case len (target): fmt . Printf ("true\n")
+33.     default:           fmt . Printf ("false\n")
+34. }
+</code></pre>
+
+<p>If we have reached the end of the <code>target</code> string, we can turn <code>source</code>
+into <code>target</code> by removing a single character (if the strings were swapped,
+then we can get from the original <code>source</code> to the original <code>target</code> by 
+adding exactly one character).</p>
+
+<p>Find the <a href="https://github.com/Abigail/perlweeklychallenge-club/blob/master/challenge-405/abigail/go/ch-1.go">full program</a> on <a href="https://github.com">GitHub</a>.</p>
+
+<p>We have similar solutions in <a href="https://github.com/Abigail/perlweeklychallenge-club/blob/master/challenge-405/abigail/awk/ch-1.awk">AWK</a>, <a href="https://github.com/Abigail/perlweeklychallenge-club/blob/master/challenge-405/abigail/bash/ch-1.sh">Bash</a>, and <a href="https://github.com/Abigail/perlweeklychallenge-club/blob/master/challenge-405/abigail/c/ch-1.c">C</a>.</p>
+
+<hr id = 'last-line'>
+<div class = 'trailer'>
+<p class = 'prev'><a class = "prev" href = "">&#x261C;</a></p>
+<p class = 'issue'>Please leave any comments as a
+  <a href = 'https://github.com/Abigail/Abigail.github.io/issues'
+     title = 'GitHub issue'>GitHub issue</a>.
+<p class = 'next'><a class = "next" href = "">&#x261E;</a></p>
+</div>
+
+</body>
+</html>
